@@ -4,10 +4,10 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { getAlerts, acceptAlert } from '../api.js';
+import { getAlerts } from '../api.js';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import { EmptyState } from '../components/EmptyState';
-import { showApiErrorToast, showToast } from '../utils/toast';
+import { showApiErrorToast } from '../utils/toast';
 import { Alert } from '../utils/logic';
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import {
 interface AlertsPageProps {
   onViewCorrectedPlan: (patientId: string) => void;
   onOpenTimeline: (patientId: string) => void;
+  onOpenInject?: (patientId: string) => void;
   patients: Array<{ id: string; name: string }>;
   refreshKey: number;
 }
@@ -32,6 +33,7 @@ interface AlertsPageProps {
 export const AlertsPage: React.FC<AlertsPageProps> = ({
   onViewCorrectedPlan,
   onOpenTimeline,
+  onOpenInject,
   patients,
   refreshKey,
 }) => {
@@ -39,7 +41,6 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'resolved'>('all');
   const [patientFilter, setPatientFilter] = useState<string>('all');
-  const [resolvingId, setResolvingId] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -67,31 +68,6 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({
       mounted = false;
     };
   }, [statusFilter, patientFilter, refreshKey]);
-
-  const handleQuickAccept = async (alertId: string) => {
-    setResolvingId(alertId);
-    try {
-      await acceptAlert(alertId, {
-        actor_id: 'staff-04',
-        notes: 'Individual alert accepted from alerts dashboard',
-      });
-      showToast({
-        type: 'success',
-        title: 'Alert Resolved',
-        message: `Alert ${alertId} has been resolved and audit record logged.`,
-      });
-      // Refresh list
-      const updated = await getAlerts({
-        status: statusFilter !== 'all' ? statusFilter : undefined,
-        patient_id: patientFilter !== 'all' ? patientFilter : undefined,
-      });
-      setAlerts(updated);
-    } catch (err) {
-      showApiErrorToast(err, 'Failed to resolve alert');
-    } finally {
-      setResolvingId(null);
-    }
-  };
 
   const getSeverityChip = (severity: 'high' | 'med' | 'low') => {
     if (severity === 'high') {
@@ -237,7 +213,7 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({
               : 'No alerts match the chosen filters.'
           }
           actionText="Simulate New Conflict / Duplicate"
-          onAction={() => onViewCorrectedPlan('p-101')}
+          onAction={() => (onOpenInject ? onOpenInject('p-101') : onViewCorrectedPlan('p-101'))}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -21,10 +21,7 @@ import { Menu, X } from 'lucide-react';
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('patients');
   const [activePatientId, setActivePatientId] = useState<string>('p-101');
-  const [patients, setPatients] = useState<Array<{ id: string; name: string }>>([
-    { id: 'p-101', name: 'Eleanor Vance' },
-    { id: 'p-102', name: 'Arthur Pendelton' },
-  ]);
+  const [patients, setPatients] = useState<Array<{ id: string; name: string }>>([]);
   const [pendingAlertsCount, setPendingAlertsCount] = useState<number>(0);
   const [isProjectorMode, setIsProjectorMode] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -173,6 +170,7 @@ export default function App() {
               <AlertsPage
                 onViewCorrectedPlan={handleOpenCorrectedPlan}
                 onOpenTimeline={handleOpenTimeline}
+                onOpenInject={handleOpenInject}
                 patients={patients}
                 refreshKey={refreshKey}
               />

@@ -6,7 +6,6 @@ Missing ones fall back to api/fallback.py (works standalone).
 Set USE_TEAM_CODE=0 to force fallback data/engine.
 Set CARELOOP_ENGINE=fallback to force the fallback engine.
 """
-import sqlite3
 import importlib
 import os
 import json

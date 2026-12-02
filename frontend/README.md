@@ -1,20 +1,24 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# CareLoop Frontend
 
-# Run and deploy your AI Studio app
+React + TypeScript + Tailwind CSS dashboard for the CareLoop hospital staff care-coordination prototype.
 
-This contains everything you need to run your app locally.
+## Prerequisites
 
-View your app in AI Studio: https://ai.studio/apps/349a8436-5bce-4015-9e1e-a3610cadb9e0
+- Node.js 18+
+- CareLoop FastAPI backend running at `http://localhost:8000` (optional — includes a built-in Mock Mode toggle in the header if running standalone)
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
+Open `http://localhost:5173`. To point the UI at a different backend URL, set `VITE_API_URL` before running Vite.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Scripts
+
+- `npm run dev` — Start Vite development server on port 5173
+- `npm run build` — Build production bundle into `dist/`
+- `npm run lint` — Type-check with `tsc --noEmit`
+- `npm test` — Run unit & API contract tests with `tsx --test`

@@ -33,6 +33,11 @@ def _need_patient(pid):
         raise HTTPException(404, f"Patient {pid} not found")
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "careloop-api", "version": "1.3"}
+
+
 @app.get("/patients", response_model=List[PatientOut])
 def patients():
     return A.list_patients()

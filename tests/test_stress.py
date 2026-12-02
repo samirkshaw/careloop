@@ -1,7 +1,44 @@
+import subprocess
+import sys
 import time
+import pytest
 import requests
 
 BASE = "http://127.0.0.1:8000"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _ensure_api_server():
+    """Use an already-running API server if present, else spawn one for this module."""
+    try:
+        if requests.get(f"{BASE}/patients", timeout=1).status_code == 200:
+            yield
+            return
+    except requests.RequestException:
+        pass
+
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "api.main:app", "--host", "127.0.0.1", "--port", "8000"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            try:
+                if requests.get(f"{BASE}/patients", timeout=1).status_code == 200:
+                    break
+            except requests.RequestException:
+                time.sleep(0.25)
+        else:
+            raise RuntimeError("Timed out waiting for uvicorn test server on 127.0.0.1:8000")
+        yield
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
 TARGET = "p-101"
 CLEAN = "p-102"
 

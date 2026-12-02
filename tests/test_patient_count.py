@@ -76,6 +76,12 @@ def test_multiple_resets_no_duplicates():
     assert len(set(p["id"] for p in patients)) == 14
 
 
+def test_health_endpoint():
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok", "service": "careloop-api", "version": "1.3"}
+
+
 def test_adapter_helpers():
     client.post("/reset")
     assert not A.is_synthea_patient("p-101")

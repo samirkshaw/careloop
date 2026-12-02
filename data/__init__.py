@@ -5,6 +5,7 @@ update_event, touch_patient, save_alert, get_alert, list_alerts,
 set_alert_status, add_audit, list_audit.
 """
 import os
+from .db import get_connection
 from .seed import reset_demo_data
 from .store import (
     get_patient,
@@ -66,6 +67,22 @@ def add_audit(alert_id, patient_id, action, performed_by, details, prior_state, 
         timestamp=timestamp,
     )
     return entry["id"]
+
+
+def _ensure_seeded():
+    """Initialize and seed careloop.db if the patients table does not exist yet."""
+    conn = get_connection()
+    try:
+        has_table = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='patients'"
+        ).fetchone()
+    finally:
+        conn.close()
+    if not has_table:
+        reset_demo_data()
+
+
+_ensure_seeded()
 
 
 __all__ = [

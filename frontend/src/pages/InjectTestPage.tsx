@@ -31,7 +31,7 @@ interface InjectTestPageProps {
 interface InjectedResult {
   status: string;
   injected_event_id: string;
-  triggered_alert_id: string;
+  triggered_alert_id: string | null;
   alert: {
     id: string;
     patient_id: string;
@@ -41,7 +41,7 @@ interface InjectedResult {
     reason: string;
     status: string;
     detected_at: string;
-  };
+  } | null;
   latency_ms: number;
 }
 
@@ -76,9 +76,11 @@ export const InjectTestPage: React.FC<InjectTestPageProps> = ({
 
       setLastResult(res);
       showToast({
-        type: 'warning',
-        title: 'Conflict Anomaly Injected',
-        message: `Ultrasound Scan injected (${res.injected_event_id}). Alert ${res.triggered_alert_id} triggered in ${res.latency_ms}ms.`,
+        type: res.alert ? 'warning' : 'info',
+        title: res.alert ? 'Conflict Anomaly Injected' : 'Event Injected (No Conflict)',
+        message: res.alert
+          ? `Ultrasound Scan injected (${res.injected_event_id}). Alert ${res.triggered_alert_id} triggered in ${res.latency_ms}ms.`
+          : `Ultrasound Scan injected (${res.injected_event_id}) in ${res.latency_ms}ms. No overlapping events found for ${patientId}.`,
       });
       onDataChanged();
     } catch (err) {
@@ -104,9 +106,11 @@ export const InjectTestPage: React.FC<InjectTestPageProps> = ({
 
       setLastResult(res);
       showToast({
-        type: 'warning',
-        title: 'Duplicate Lab Order Injected',
-        message: `Duplicate ${activeTestType} ordered (${res.injected_event_id}). Alert ${res.triggered_alert_id} triggered in ${res.latency_ms}ms.`,
+        type: res.alert ? 'warning' : 'info',
+        title: res.alert ? 'Duplicate Lab Order Injected' : 'Lab Order Injected (No Duplicate)',
+        message: res.alert
+          ? `Duplicate ${activeTestType} ordered (${res.injected_event_id}). Alert ${res.triggered_alert_id} triggered in ${res.latency_ms}ms.`
+          : `${activeTestType} lab order injected (${res.injected_event_id}) in ${res.latency_ms}ms. No matching prior order within 7 days for ${patientId}.`,
       });
       onDataChanged();
     } catch (err) {
@@ -395,43 +399,56 @@ export const InjectTestPage: React.FC<InjectTestPageProps> = ({
                 </div>
 
                 {/* Returned Alert Card */}
-                <div className="p-4 rounded-lg border-2 border-teal-300 bg-teal-50/40 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-teal-900">
-                      Alert ID: {lastResult.triggered_alert_id}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-600 text-white">
-                        {lastResult.alert.confidence}
+                {lastResult.alert ? (
+                  <div className="p-4 rounded-lg border-2 border-teal-300 bg-teal-50/40 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-teal-900">
+                        Alert ID: {lastResult.triggered_alert_id}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-white">
-                        {lastResult.alert.severity}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-600 text-white">
+                          {lastResult.alert.confidence}
+                        </span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-white">
+                          {lastResult.alert.severity}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="text-sm font-bold text-slate-900">
-                    Why this was flagged:
-                  </div>
-                  <div className="text-xs text-slate-800 bg-white p-3 rounded border border-teal-200 leading-relaxed font-medium">
-                    {lastResult.alert.reason}
-                  </div>
+                    <div className="text-sm font-bold text-slate-900">
+                      Why this was flagged:
+                    </div>
+                    <div className="text-xs text-slate-800 bg-white p-3 rounded border border-teal-200 leading-relaxed font-medium">
+                      {lastResult.alert.reason}
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 pt-1">
-                    <div>
-                      <span className="text-slate-400">Injected Event: </span>
-                      <span className="font-mono font-bold text-slate-800">
-                        {lastResult.injected_event_id}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400">Patient: </span>
-                      <span className="font-mono font-bold text-slate-800">
-                        {lastResult.alert.patient_id}
-                      </span>
+                    <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 pt-1">
+                      <div>
+                        <span className="text-slate-400">Injected Event: </span>
+                        <span className="font-mono font-bold text-slate-800">
+                          {lastResult.injected_event_id}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400">Patient: </span>
+                        <span className="font-mono font-bold text-slate-800">
+                          {lastResult.alert.patient_id}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="p-4 rounded-lg border border-emerald-200 bg-emerald-50/50 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-900">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span>Event Injected — No Anomaly Triggered</span>
+                    </div>
+                    <p className="text-xs text-emerald-800">
+                      Event <span className="font-mono font-bold">{lastResult.injected_event_id}</span> was added to{' '}
+                      <span className="font-mono font-bold">{patientId}</span> without creating a scheduling collision or duplicate lab order.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
           </div>

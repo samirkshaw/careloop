@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export const BASE_URL = 'http://localhost:8000';
+export const BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) ||
+  'http://localhost:8000';
 
 let USE_MOCK = false;
 let backendOffline = false;

@@ -85,6 +85,11 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
   const [selectedDay, setSelectedDay] = useState<string>('all');
 
   useEffect(() => {
+    setSelectedDay('all');
+    setActiveTooltipEvent(null);
+  }, [patientId]);
+
+  useEffect(() => {
     let mounted = true;
     setLoading(true);
 
@@ -106,7 +111,10 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
         }
       });
 
-    return () => {
+    const overlappingEvents = events.filter((e) => overlappingIds.has(e.event_id));
+  const overlapAlert = alerts.find((a) => a.type === 'conflict');
+
+  return () => {
       mounted = false;
     };
   }, [patientId, refreshKey]);
@@ -177,6 +185,9 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
 
   const currentPatient = patients.find((p) => p.id === patientId);
 
+  const overlappingEvents = events.filter((e) => overlappingIds.has(e.event_id));
+  const overlapAlert = alerts.find((a) => a.type === 'conflict');
+
   return (
     <div className="space-y-6">
       {/* Control Header */}
@@ -239,7 +250,16 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
               Direct Schedule Collision Detected ({overlappingIds.size} Overlapping Events)
             </h2>
             <p className="text-xs text-rose-800 mt-0.5">
-              Simultaneous patient scheduling detected on 2026-10-28: <strong>Ultrasound Scan</strong> overlaps with scheduled <strong>Comprehensive Metabolic Panel</strong>.
+              {overlapAlert ? (
+                <span>{overlapAlert.reason} </span>
+              ) : overlappingEvents.length >= 2 ? (
+                <span>
+                  Simultaneous patient scheduling detected on{' '}
+                  {overlappingEvents[0].start_time.split('T')[0]}:{' '}
+                  <strong>{overlappingEvents[0].title}</strong> overlaps with{' '}
+                  <strong>{overlappingEvents[1].title}</strong>.{' '}
+                </span>
+              ) : null}
               Review lanes below or accept proposed plan adjustment.
             </p>
           </div>
@@ -277,7 +297,10 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
           {laneTypes.map((t) => {
             const count = events.filter((e) => e.type === t).length;
             const isSel = selectedTypeFilter === t;
-            return (
+            const overlappingEvents = events.filter((e) => overlappingIds.has(e.event_id));
+  const overlapAlert = alerts.find((a) => a.type === 'conflict');
+
+  return (
               <button
                 key={t}
                 type="button"
@@ -358,7 +381,10 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
                 const laneEvents = filteredEvents.filter((e) => e.type === typeKey);
                 const config = EVENT_TYPE_CONFIG[typeKey];
 
-                return (
+                const overlappingEvents = events.filter((e) => overlappingIds.has(e.event_id));
+  const overlapAlert = alerts.find((a) => a.type === 'conflict');
+
+  return (
                   <div
                     key={typeKey}
                     className="border border-slate-200 rounded-lg p-4 bg-slate-50/50"
@@ -396,7 +422,10 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
                             cardClasses = `${config.bg} ${config.border} ${config.text}`;
                           }
 
-                          return (
+                          const overlappingEvents = events.filter((e) => overlappingIds.has(e.event_id));
+  const overlapAlert = alerts.find((a) => a.type === 'conflict');
+
+  return (
                             <div
                               key={event.event_id}
                               onClick={() => setActiveTooltipEvent(event)}
