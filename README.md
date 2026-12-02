@@ -159,7 +159,7 @@ npm run build
 ## Team
 
 **Team Gita Yoddhas** — SYNAPSE 1.0 (PS-14)
-- **Data Layer (`data/`)**: SQLite schema, CRUD store, demo seed & Synthea ingestion
-- **Detection Engine (`engine/`)**: Conflict/duplicate/missing-step rules, slot finder & risk scoring
-- **API & Dashboard (`api/`, `frontend/`)**: FastAPI backend & React staff coordination UI
-- **QA & Integration (`tests/`)**: End-to-end API tests, stress harness & accuracy metrics
+- **Rohit Kumar Singh (`data/`)**: Data loading, SQLite schema, CRUD store, demo seed & Synthea ingestion
+- **Samir Kumar Shaw (`engine/`)**: Conflict, duplicate & missing-step detection rules, slot finder & risk scoring
+- **Sanchayan Saha (`api/`, `frontend/`)**: FastAPI backend & React staff coordination dashboard
+- **Monomoy Dikhshit (`tests/`)**: End-to-end API tests, stress harness & accuracy metrics
