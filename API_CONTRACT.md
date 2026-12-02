@@ -1,10 +1,8 @@
 # CareLoop API Contract v1.3
 
-This is the **only** contract. It is Member 3's v1.2 plus five team amendments, plus the detection rules, demo data and deadlines. If code and contract disagree, the contract wins. Nobody changes it alone: message the group, update this file, everyone re-reads.
+Specification for the CareLoop REST API, detection rules, and baseline seed dataset.
 
-**Environment:** Base URL `http://localhost:8000` · CORS allowed for `http://localhost:5173` · SQLite file `careloop.db` · everything runs offline.
-
-**Changes from v1.2:** (1) added `POST /reset`, (2) added nullable `test_type` to timeline events, (3) timestamps are UTC ISO 8601 with a `Z` suffix, (4) a fixed clean demo seed (section 5), (5) exact enum values listed once and used everywhere.
+**Environment:** Base URL `http://localhost:8000` · CORS allowed for `http://localhost:5173` · SQLite file `careloop.db` · runs fully offline.
 
 ---
 
@@ -350,19 +348,19 @@ Response (200):
 ]
 ```
 
-### POST /reset (new)
+### POST /reset
 
-Restores the clean demo data from section 5: all injected events, alerts and audit entries are removed, and the ID counters restart. Used before every rehearsal and by every test.
+Restores the clean baseline dataset (2 demo patients + 12 curated Synthea patients = 14 patients): all injected events, alerts, and audit entries are removed, and the ID counters restart.
 
 Response (200):
 
 ```json
-{ "status": "reset", "patients": 2 }
+{ "status": "reset", "patients": 14 }
 ```
 
 ---
 
-## 3. Detection rules (Member 2 implements; everyone must know)
+## 3. Detection rules
 
 | Rule | Definition |
 |---|---|
@@ -380,20 +378,20 @@ Detection latency (`latency_ms` on `/inject`) is measured from receiving the req
 
 ---
 
-## 4. Ownership
+## 4. Module Responsibilities
 
-| Member | Owns | Folder |
+| Owner | Scope | Folder |
 |---|---|---|
-| 1 | Data loading, timeline, SQLite tables, demo seed, reset function | `/data` |
-| 2 | Detection and policy engine, corrected plan, audit entries | `/engine` |
-| 3 | FastAPI endpoints and React dashboard | `/api`, `/frontend` |
-| 4 | Tests, metrics, integration, demo | `/tests`, root README |
-
-Each person works on their own branch and merges to `main` only after Member 4 has run the tests.
+| Rohit Kumar Singh | Data loading, timeline, SQLite tables, demo seed, Synthea subset & reset | `/data` |
+| Samir Kumar Shaw | Detection & policy engine, corrected plan, slot finder, risk scoring | `/engine` |
+| Sanchayan Saha | FastAPI endpoints and React staff coordination dashboard | `/api`, `/frontend` |
+| Monomoy Dikhshit | Integration tests, stress harness, and accuracy/latency metrics | `/tests` |
 
 ---
 
-## 5. Demo seed (what `/reset` restores)
+## 5. Baseline Seed (what `/reset` restores)
+
+In addition to the 12 curated Synthea patients (`p-s01`–`p-s12` from `data/synthea_demo.json`), `/reset` restores these two deterministic demo patients:
 
 **p-101 "Eleanor Vance"** is the injection target. It starts with no alerts and this timeline:
 
@@ -406,16 +404,3 @@ Each person works on their own branch and merges to `main` only after Member 4 h
 **p-102 "Arthur Pendelton"** is the clean control patient. It has a few events with no overlaps and no repeated tests. It must **never** produce an alert (used to check false positives).
 
 With this seed, injecting the conflict example from section 2 creates exactly one alert (`alt-881`, overlap with `ev-501`) and injecting the duplicate example creates exactly one more (`alt-882`, repeat of `ev-503`). Injected event IDs continue from `ev-991`, and alert IDs from `alt-881`.
-
----
-
-## 6. Deadlines
-
-| By | Member 1 | Member 2 | Member 3 | Member 4 |
-|---|---|---|---|---|
-| Wed night | Seeded DB with p-101 and p-102, `has_result` and `test_type` columns, reset function | Conflict detector working on the seed | `/patients`, `/timeline`, `/reset` | Repo, README, test skeleton updated to v1.3 |
-| Thu morning | Fixes | `detect_conflicts`, `detect_duplicates`, corrected-plan function, audit entries | `/inject`, `/alerts`, `/corrected-plan`, `/accept`, `/audit` working | Test harness runs against the API |
-| Thu afternoon | Fixes | Reasons complete, edge cases | Dashboard shows alerts, plan and the inject form | Full integration run and bug list |
-| Fri midday | **Feature freeze.** Only bug fixes after this. | | | |
-
-Order of extras after the must-haves (timeline, conflict, duplicate, corrected plan, reasons, audit): missing-step, risk-ranked list, escalation, caregiver digest, role views. Anything nobody claims is dropped.
